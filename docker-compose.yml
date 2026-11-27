@@ -1,40 +1,34 @@
 services:
   mysqldb:
-    build: ./database
     image: malaksayeb/student-db:1.0.0
-    container_name: student-mysql
-    restart: unless-stopped
+    container_name: student-db
     environment:
       MYSQL_ROOT_PASSWORD: root
-      MYSQL_DATABASE: student_db
+      MYSQL_DATABASE: student_management
     ports:
       - "3307:3306"
     volumes:
-      - db:/var/lib/mysql
+      - mysql_data:/var/lib/mysql
     networks:
       - student-net
 
   backend:
-    build: ./backend/studentmanagement
     image: malaksayeb/student-backend:1.0.0
     container_name: student-backend
-    restart: unless-stopped
     depends_on:
-      - mysqldb
+      - database
     ports:
       - "8082:8082"
     environment:
-      SPRING_DATASOURCE_URL: jdbc:mysql://mysqldb:3306/student_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      SPRING_DATASOURCE_URL: jdbc:mysql://database:3306/student_management?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
       SPRING_DATASOURCE_USERNAME: root
       SPRING_DATASOURCE_PASSWORD: root
     networks:
       - student-net
 
   frontend:
-    build: ./frontend
     image: malaksayeb/student-frontend:1.0.0
     container_name: student-frontend
-    restart: unless-stopped
     depends_on:
       - backend
     ports:
@@ -43,7 +37,7 @@ services:
       - student-net
 
 volumes:
-  db:
+  mysql_data:
 
 networks:
   student-net:
