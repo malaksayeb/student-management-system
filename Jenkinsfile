@@ -4,7 +4,7 @@ pipeline {
     stages {
         stage('Git Clone') {
             steps {
-                git branch: 'main', url: 'https://github.com/malaksayeb/student-management-system.git'
+                git branch: 'master', url: 'https://github.com/malaksayeb/student-management-system.git'
             }
         }
 
