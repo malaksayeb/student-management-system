@@ -83,7 +83,7 @@ student-management-system/
    ```bash
    ./mvnw spring-boot:run
    ```
-   The backend will start at `http://localhost:8080`
+   The backend will start at `http://localhost:8082`
 
 ### Frontend Setup
 1. Navigate to the frontend folder:

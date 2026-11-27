@@ -1,4 +1,4 @@
-export const API_URL = "http://localhost:8080/api/employees";
+export const API_URL = "http://localhost:8082/students";
 
 export const formatSalary = (value) =>
   value === null || value === undefined || value === ""

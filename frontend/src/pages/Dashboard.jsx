@@ -1,46 +1,43 @@
 import { useEffect, useState } from "react";
 import axios from "axios";
-import { API_URL, formatSalary } from "../api";
+import { API_URL } from "../api";
 
 function Dashboard({ onNavigate }) {
-  const [employees, setEmployees] = useState([]);
+  const [students, setStudents] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
   useEffect(() => {
     axios
       .get(API_URL)
-      .then((response) => setEmployees(response.data))
-      .catch(() => setError("Could not load data. Is the backend running?"))
+      .then((response) => setStudents(response.data))
+      .catch(() =>
+        setError("Impossible de charger les données. Le backend est-il démarré ?")
+      )
       .finally(() => setLoading(false));
   }, []);
 
-  if (loading) return <p>Loading dashboard...</p>;
+  if (loading) return <p>Chargement du tableau de bord...</p>;
   if (error) return <p className="error">{error}</p>;
 
-  const salaries = employees.map((e) => Number(e.salary) || 0);
-  const totalEmployees = employees.length;
+  const totalStudents = students.length;
   const totalDepartments = new Set(
-    employees.map((e) => e.department.trim().toLowerCase())
+    students.map((s) => s.department?.trim().toLowerCase()).filter(Boolean)
   ).size;
-  const averageSalary = totalEmployees
-    ? salaries.reduce((sum, s) => sum + s, 0) / totalEmployees
-    : 0;
-  const highestSalary = totalEmployees ? Math.max(...salaries) : 0;
 
-  // Newest employees = highest IDs
-  const recent = [...employees].sort((a, b) => b.id - a.id).slice(0, 5);
+  // Étudiants les plus récents = IDs les plus élevés
+  const recent = [...students].sort((a, b) => b.id - a.id).slice(0, 5);
+  const latestStudent = recent.length > 0 ? recent[0].name : "Aucun";
 
   const stats = [
-    { label: "Total Employees", value: totalEmployees },
-    { label: "Departments", value: totalDepartments },
-    { label: "Average Salary", value: formatSalary(Math.round(averageSalary)) },
-    { label: "Highest Salary", value: formatSalary(highestSalary) },
+    { label: "Total Étudiants", value: totalStudents },
+    { label: "Départements", value: totalDepartments },
+    { label: "Dernier inscrit", value: latestStudent },
   ];
 
   return (
     <div>
-      <h1 className="page-title">Dashboard</h1>
+      <h1 className="page-title">Tableau de bord</h1>
 
       <div className="stats-grid">
         {stats.map((stat) => (
@@ -53,30 +50,32 @@ function Dashboard({ onNavigate }) {
 
       <div className="card">
         <div className="card-header">
-          <h2>Recent Employees</h2>
-          <button className="btn-secondary" onClick={() => onNavigate("employees")}>
-            View All
+          <h2>Étudiants récents</h2>
+          <button className="btn-secondary" onClick={() => onNavigate("students")}>
+            Voir tout
           </button>
         </div>
 
         {recent.length === 0 ? (
-          <p className="empty">No employees yet.</p>
+          <p className="empty">Aucun étudiant enregistré pour le moment.</p>
         ) : (
           <div className="table-wrap">
             <table>
               <thead>
                 <tr>
-                  <th>Name</th>
-                  <th>Department</th>
-                  <th>Salary</th>
+                  <th>Nom</th>
+                  <th>Département</th>
+                  <th>E-mail</th>
+                  <th>Téléphone</th>
                 </tr>
               </thead>
               <tbody>
-                {recent.map((e) => (
-                  <tr key={e.id}>
-                    <td>{e.name}</td>
-                    <td>{e.department}</td>
-                    <td>{formatSalary(e.salary)}</td>
+                {recent.map((s) => (
+                  <tr key={s.id}>
+                    <td>{s.name}</td>
+                    <td>{s.department}</td>
+                    <td>{s.email}</td>
+                    <td>{s.phone}</td>
                   </tr>
                 ))}
               </tbody>

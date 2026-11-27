@@ -1,192 +1,139 @@
-import { useState, useEffect } from 'react'
-import axios from 'axios'
+import { useState, useEffect } from "react";
+import axios from "axios";
+import { API_URL } from "../api.js";
 
 function Students() {
-  const [students, setStudents] = useState([])
-
+  const [students, setStudents] = useState([]);
   const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    department: '',
-    phone: ''
-  })
+    name: "",
+    email: "",
+    department: "",
+    phone: "",
+  });
 
-  const [editingId, setEditingId] = useState(null)
-  const [loading, setLoading] = useState(true)
-  const [errors, setErrors] = useState({})
-  const [searchTerm, setSearchTerm] = useState('')
+  const [editingId, setEditingId] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [errors, setErrors] = useState({});
+  const [searchTerm, setSearchTerm] = useState("");
 
   useEffect(() => {
-    fetchStudents()
-  }, [])
+    fetchStudents();
+  }, []);
 
   const fetchStudents = () => {
-    setLoading(true)
-
+    setLoading(true);
     axios
-      .get('/students')
-      .then((response) => {
-        setStudents(response.data)
-      })
-      .catch((error) => {
-        console.error('Error fetching students:', error)
-      })
-      .finally(() => {
-        setLoading(false)
-      })
-  }
+      .get(API_URL)
+      .then((response) => setStudents(response.data))
+      .catch((error) => console.error("Erreur lors du chargement des étudiants :", error))
+      .finally(() => setLoading(false));
+  };
 
   const handleChange = (e) => {
-    const { name, value } = e.target
-
-    setFormData({
-      ...formData,
-      [name]: value
-    })
-
+    const { name, value } = e.target;
+    setFormData({ ...formData, [name]: value });
     if (errors[name]) {
-      setErrors({
-        ...errors,
-        [name]: ''
-      })
+      setErrors({ ...errors, [name]: "" });
     }
-  }
+  };
 
   const validateForm = () => {
-    const newErrors = {}
+    const newErrors = {};
 
     if (!formData.name.trim()) {
-      newErrors.name = 'Name is required'
+      newErrors.name = "Le nom est obligatoire";
     } else if (formData.name.trim().length < 2) {
-      newErrors.name = 'Name must contain at least 2 characters'
+      newErrors.name = "Le nom doit contenir au moins 2 caractères";
     }
 
     if (!formData.email.trim()) {
-      newErrors.email = 'Email is required'
+      newErrors.email = "L'e-mail est obligatoire";
     } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
-      newErrors.email = 'Enter a valid email'
+      newErrors.email = "Veuillez saisir un e-mail valide";
     }
 
     if (!formData.department.trim()) {
-      newErrors.department = 'Department is required'
+      newErrors.department = "Le département est obligatoire";
     }
 
     if (!formData.phone.trim()) {
-      newErrors.phone = 'Phone number is required'
+      newErrors.phone = "Le numéro de téléphone est obligatoire";
     } else if (!/^\d{10}$/.test(formData.phone)) {
-      newErrors.phone = 'Phone must contain exactly 10 digits'
+      newErrors.phone = "Le téléphone doit contenir exactement 10 chiffres";
     }
 
-    setErrors(newErrors)
-
-    return Object.keys(newErrors).length === 0
-  }
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
 
   const resetForm = () => {
-    setFormData({
-      name: '',
-      email: '',
-      department: '',
-      phone: ''
-    })
-
-    setErrors({})
-    setEditingId(null)
-  }
+    setFormData({ name: "", email: "", department: "", phone: "" });
+    setErrors({});
+    setEditingId(null);
+  };
 
   const handleAddStudent = () => {
-    if (!validateForm()) {
-      return
-    }
+    if (!validateForm()) return;
 
     axios
-      .post('/students', formData)
+      .post(API_URL, formData)
       .then(() => {
-        fetchStudents()
-        resetForm()
+        fetchStudents();
+        resetForm();
       })
-      .catch((error) => {
-        console.error('Error adding student:', error)
-      })
-  }
+      .catch((error) => console.error("Erreur lors de l'ajout :", error));
+  };
 
   const handleDelete = (id) => {
-    if (!window.confirm('Are you sure you want to delete this student?')) {
-      return
-    }
+    if (!window.confirm("Voulez-vous vraiment supprimer cet étudiant ?")) return;
 
     axios
-      .delete(`/students/${id}`)
-      .then(() => {
-        fetchStudents()
-      })
-      .catch((error) => {
-        console.error('Error deleting student:', error)
-      })
-  }
+      .delete(`${API_URL}/${id}`)
+      .then(() => fetchStudents())
+      .catch((error) => console.error("Erreur lors de la suppression :", error));
+  };
 
   const handleEditClick = (student) => {
-    setEditingId(student.id)
-
+    setEditingId(student.id);
     setFormData({
       name: student.name,
       email: student.email,
       department: student.department,
-      phone: student.phone
-    })
-
-    setErrors({})
-
-    window.scrollTo({
-      top: 0,
-      behavior: 'smooth'
-    })
-  }
+      phone: student.phone,
+    });
+    setErrors({});
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
 
   const handleUpdateStudent = () => {
-    if (!validateForm()) {
-      return
-    }
+    if (!validateForm()) return;
 
     axios
-      .put(`/students/${editingId}`, formData)
+      .put(`${API_URL}/${editingId}`, formData)
       .then(() => {
-        fetchStudents()
-        resetForm()
+        fetchStudents();
+        resetForm();
       })
-      .catch((error) => {
-        console.error('Error updating student:', error)
-      })
-  }
+      .catch((error) => console.error("Erreur lors de la mise à jour :", error));
+  };
 
   const filteredStudents = students.filter((student) => {
-    const search = searchTerm.toLowerCase()
-
+    const search = searchTerm.toLowerCase();
     return (
       student.name?.toLowerCase().includes(search) ||
       student.email?.toLowerCase().includes(search) ||
       student.department?.toLowerCase().includes(search) ||
       student.phone?.toLowerCase().includes(search)
-    )
-  })
+    );
+  });
 
   return (
     <div>
-      <h3 className="page-title mb-4">Students</h3>
+      <h3 className="page-title mb-4">Gestion des Étudiants</h3>
 
-      <div
-        className="card p-4 mb-4 shadow-sm border-0"
-        style={{
-          borderRadius: '10px'
-        }}
-      >
-        <h4
-          className="mb-3"
-          style={{
-            color: '#312e81'
-          }}
-        >
-          {editingId ? 'Edit Student' : 'Add New Student'}
+      <div className="card p-4 mb-4 shadow-sm border-0" style={{ borderRadius: "10px" }}>
+        <h4 className="mb-3" style={{ color: "#312e81" }}>
+          {editingId ? "Modifier un étudiant" : "Ajouter un nouvel étudiant"}
         </h4>
 
         <div className="row">
@@ -194,77 +141,49 @@ function Students() {
             <input
               type="text"
               name="name"
-              placeholder="Name"
-              className={`form-control ${
-                errors.name ? 'is-invalid' : ''
-              }`}
+              placeholder="Nom complet"
+              className={`form-control ${errors.name ? "is-invalid" : ""}`}
               value={formData.name}
               onChange={handleChange}
             />
-
-            {errors.name && (
-              <div className="invalid-feedback">
-                {errors.name}
-              </div>
-            )}
+            {errors.name && <div className="invalid-feedback">{errors.name}</div>}
           </div>
 
           <div className="col-md-6 mb-3">
             <input
               type="email"
               name="email"
-              placeholder="Email"
-              className={`form-control ${
-                errors.email ? 'is-invalid' : ''
-              }`}
+              placeholder="E-mail"
+              className={`form-control ${errors.email ? "is-invalid" : ""}`}
               value={formData.email}
               onChange={handleChange}
             />
-
-            {errors.email && (
-              <div className="invalid-feedback">
-                {errors.email}
-              </div>
-            )}
+            {errors.email && <div className="invalid-feedback">{errors.email}</div>}
           </div>
 
           <div className="col-md-6 mb-3">
             <input
               type="text"
               name="department"
-              placeholder="Department"
-              className={`form-control ${
-                errors.department ? 'is-invalid' : ''
-              }`}
+              placeholder="Département"
+              className={`form-control ${errors.department ? "is-invalid" : ""}`}
               value={formData.department}
               onChange={handleChange}
             />
-
-            {errors.department && (
-              <div className="invalid-feedback">
-                {errors.department}
-              </div>
-            )}
+            {errors.department && <div className="invalid-feedback">{errors.department}</div>}
           </div>
 
           <div className="col-md-6 mb-3">
             <input
               type="text"
               name="phone"
-              placeholder="Phone"
+              placeholder="Téléphone (10 chiffres)"
               maxLength="10"
-              className={`form-control ${
-                errors.phone ? 'is-invalid' : ''
-              }`}
+              className={`form-control ${errors.phone ? "is-invalid" : ""}`}
               value={formData.phone}
               onChange={handleChange}
             />
-
-            {errors.phone && (
-              <div className="invalid-feedback">
-                {errors.phone}
-              </div>
-            )}
+            {errors.phone && <div className="invalid-feedback">{errors.phone}</div>}
           </div>
         </div>
 
@@ -272,88 +191,58 @@ function Students() {
           <div className="d-flex gap-2">
             <button
               className="btn flex-grow-1"
-              style={{
-                backgroundColor: '#16a34a',
-                color: 'white'
-              }}
+              style={{ backgroundColor: "#16a34a", color: "white" }}
               onClick={handleUpdateStudent}
             >
-              Update Student
+              Enregistrer les modifications
             </button>
-
-            <button
-              className="btn btn-secondary"
-              onClick={resetForm}
-            >
-              Cancel
+            <button className="btn btn-secondary" onClick={resetForm}>
+              Annuler
             </button>
           </div>
         ) : (
           <button
             className="btn w-100"
-            style={{
-              backgroundColor: '#312e81',
-              color: 'white'
-            }}
+            style={{ backgroundColor: "#312e81", color: "white" }}
             onClick={handleAddStudent}
           >
-            Add Student
+            + Ajouter l&apos;étudiant
           </button>
         )}
       </div>
 
-      <div
-        className="card shadow-sm border-0 p-3 mb-4"
-        style={{
-          borderRadius: '10px'
-        }}
-      >
+      <div className="card shadow-sm border-0 p-3 mb-4" style={{ borderRadius: "10px" }}>
         <input
           type="text"
           className="form-control"
-          placeholder="🔎 Search by name, email, department or phone..."
+          placeholder="Rechercher par nom, e-mail, département ou téléphone..."
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
         />
       </div>
 
       {loading ? (
-        <p>Loading students...</p>
+        <p>Chargement des étudiants...</p>
       ) : filteredStudents.length === 0 ? (
-        <div
-          className="card shadow-sm border-0 p-4"
-          style={{
-            borderRadius: '10px'
-          }}
-        >
+        <div className="card shadow-sm border-0 p-4" style={{ borderRadius: "10px" }}>
           {searchTerm
-            ? 'No students match your search.'
-            : 'No students found. Add one using the form above!'}
+            ? "Aucun étudiant ne correspond à votre recherche."
+            : "Aucun étudiant enregistré. Ajoutez-en un via le formulaire ci-dessus !"}
         </div>
       ) : (
-        <div
-          className="card shadow-sm border-0 p-3"
-          style={{
-            borderRadius: '10px'
-          }}
-        >
+        <div className="card shadow-sm border-0 p-3" style={{ borderRadius: "10px" }}>
           <div className="table-responsive">
             <table className="table table-hover mb-0">
               <thead>
-                <tr
-                  style={{
-                    backgroundColor: '#312e81'
-                  }}
-                >
-                  <th style={{ color: 'white' }}>ID</th>
-                  <th style={{ color: 'white' }}>Name</th>
-                  <th style={{ color: 'white' }}>Email</th>
-                  <th style={{ color: 'white' }}>Department</th>
-                  <th style={{ color: 'white' }}>Phone</th>
-                  <th style={{ color: 'white' }}>Actions</th>
+                <tr style={{ backgroundColor: "#312e81" }}>
+                  <th style={{ color: "white" }}>ID</th>
+                  <th style={{ color: "white" }}>Nom</th>
+                  <th style={{ color: "white" }}>E-mail</th>
+                  <th style={{ color: "white" }}>Département</th>
+                  <th style={{ color: "white" }}>Téléphone</th>
+                  <th style={{ color: "white" }}>Actions</th>
                 </tr>
               </thead>
-
               <tbody>
                 {filteredStudents.map((student) => (
                   <tr key={student.id}>
@@ -365,20 +254,15 @@ function Students() {
                     <td>
                       <button
                         className="btn btn-warning btn-sm me-2"
-                        onClick={() =>
-                          handleEditClick(student)
-                        }
+                        onClick={() => handleEditClick(student)}
                       >
-                        Edit
+                        Modifier
                       </button>
-
                       <button
                         className="btn btn-danger btn-sm"
-                        onClick={() =>
-                          handleDelete(student.id)
-                        }
+                        onClick={() => handleDelete(student.id)}
                       >
-                        Delete
+                        Supprimer
                       </button>
                     </td>
                   </tr>
@@ -389,7 +273,7 @@ function Students() {
         </div>
       )}
     </div>
-  )
+  );
 }
 
-export default Students
+export default Students;

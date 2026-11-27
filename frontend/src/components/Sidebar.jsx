@@ -1,23 +1,20 @@
 function Sidebar({ currentPage, onNavigate }) {
   const links = [
-    { id: "dashboard", label: "Dashboard" },
-    { id: "employees", label: "Employees" },
-    { id: "add", label: "Add Employee" },
+    { id: "dashboard", label: "Tableau de bord" },
+    { id: "students", label: "Étudiants" },
+    { id: "profile", label: "Profil Étudiant" },
   ];
-
-  // Profile page highlights "Employees"; edit page highlights nothing special
-  const activeId = currentPage === "profile" ? "employees" : currentPage;
 
   return (
     <aside className="sidebar">
-      <h2 className="brand">EMS</h2>
-      <p className="brand-sub">Employee Management</p>
+      <h2 className="brand">SMS</h2>
+      <p className="brand-sub">Gestion des Étudiants</p>
 
       <nav>
         {links.map((link) => (
           <button
             key={link.id}
-            className={`nav-link ${activeId === link.id ? "active" : ""}`}
+            className={`nav-link ${currentPage === link.id ? "active" : ""}`}
             onClick={() => onNavigate(link.id)}
           >
             {link.label}

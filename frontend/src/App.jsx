@@ -1,12 +1,11 @@
 import { useState } from "react";
 import Sidebar from "./components/Sidebar.jsx";
 import Dashboard from "./pages/Dashboard.jsx";
-import Employees from "./pages/Employees.jsx";
-import EmployeeProfile from "./pages/EmployeeProfile.jsx";
-import EmployeeForm from "./pages/EmployeeForm.jsx";
+import Students from "./pages/Students.jsx";
+import StudentProfile from "./pages/StudentProfile.jsx";
+import StudentForm from "./pages/StudentForm.jsx";
 import "./App.css";
 
-// Simple state-based navigation (no router library needed)
 function App() {
   const [page, setPage] = useState("dashboard");
   const [selectedId, setSelectedId] = useState(null);
@@ -22,13 +21,11 @@ function App() {
 
       <main className="content">
         {page === "dashboard" && <Dashboard onNavigate={navigate} />}
-        {page === "employees" && <Employees onNavigate={navigate} />}
-        {page === "profile" && (
-          <EmployeeProfile employeeId={selectedId} onNavigate={navigate} />
-        )}
-        {page === "add" && <EmployeeForm onNavigate={navigate} />}
+        {page === "students" && <Students />}
+        {page === "profile" && <StudentProfile />}
+        {page === "add" && <StudentForm onNavigate={navigate} />}
         {page === "edit" && (
-          <EmployeeForm key={selectedId} employeeId={selectedId} onNavigate={navigate} />
+          <StudentForm key={selectedId} studentId={selectedId} onNavigate={navigate} />
         )}
       </main>
     </div>
