@@ -20,6 +20,7 @@ pipeline {
             steps {
                 sh 'docker build -t malaksayeb/student-db:1.0.0 ./database'
                 sh 'docker build -t malaksayeb/student-backend:1.0.0 ./backend/studentmanagement'
+                sh 'docker build -t malaksayeb/student-frontend:1.0.0 ./frontend'
             }
         }
 
@@ -29,6 +30,7 @@ pipeline {
                     sh 'echo "$DOCKER_PASS" | docker login -u "$DOCKER_USER" --password-stdin'
                     sh 'docker push malaksayeb/student-db:1.0.0'
                     sh 'docker push malaksayeb/student-backend:1.0.0'
+                    sh 'docker push malaksayeb/student-frontend:1.0.0'
                 }
             }
         }
