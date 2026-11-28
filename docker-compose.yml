@@ -1,5 +1,6 @@
 services:
   mysqldb:
+    build: ./database
     image: malaksayeb/student-db:1.0.0
     container_name: student-db
     environment:
@@ -11,28 +12,26 @@ services:
       - mysql_data:/var/lib/mysql
     networks:
       - student-net
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-proot"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
 
   backend:
+    build: ./backend/studentmanagement
     image: malaksayeb/student-backend:1.0.0
     container_name: student-backend
+    restart: on-failure
     depends_on:
-      - database
+      mysqldb:
+        condition: service_healthy
     ports:
       - "8082:8082"
     environment:
-      SPRING_DATASOURCE_URL: jdbc:mysql://database:3306/student_management?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysqldb:3306/student_management?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
       SPRING_DATASOURCE_USERNAME: root
       SPRING_DATASOURCE_PASSWORD: root
-    networks:
-      - student-net
-
-  frontend:
-    image: malaksayeb/student-frontend:1.0.0
-    container_name: student-frontend
-    depends_on:
-      - backend
-    ports:
-      - "5173:5173"
     networks:
       - student-net
 
