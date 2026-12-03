@@ -33,8 +33,7 @@ pipeline {
                     sh 'docker push malaksayeb/student-db:1.0.0'
                     sh 'docker push malaksayeb/student-backend:1.0.0'
                     sh 'docker push malaksayeb/student-frontend:1.0.0'
-                    sh 'docker push malaksayeb/student-prometheus:1.0.0'
-                    sh 'docker push malaksayeb/student-grafana:1.0.0'
+                    
                 }
             }
         }
