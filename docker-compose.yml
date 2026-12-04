@@ -46,13 +46,7 @@ services:
     networks:
       - student-net
 
-volumes:
-  mysql_data:
-
-networks:
-  student-net:
-    name: student-net
-# --- LES 4 SERVICES DE MONITORING AJOUTÉS ---
+  # --- LES 4 SERVICES DE MONITORING AJOUTÉS ---
   prometheus:
     build: ./monitoring/prometheus
     image: malaksayeb/student-prometheus:1.0.0
@@ -106,3 +100,4 @@ volumes:
 
 networks:
   student-net:
+    name: student-net
