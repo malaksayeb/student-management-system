@@ -52,3 +52,57 @@ volumes:
 networks:
   student-net:
     name: student-net
+# --- LES 4 SERVICES DE MONITORING AJOUTÉS ---
+  prometheus:
+    build: ./monitoring/prometheus
+    image: malaksayeb/student-prometheus:1.0.0
+    container_name: prometheus
+    restart: unless-stopped
+    ports:
+      - "9090:9090"
+    networks:
+      - student-net
+
+  grafana:
+    build: ./monitoring/grafana
+    image: malaksayeb/student-grafana:1.0.0
+    container_name: grafana
+    restart: unless-stopped
+    depends_on:
+      - prometheus
+    ports:
+      - "3000:3000"
+    volumes:
+      - grafana_data:/var/lib/grafana
+    networks:
+      - student-net
+
+  mysqld-exporter:
+    image: prom/mysqld-exporter:v0.15.1
+    container_name: mysqld-exporter
+    restart: unless-stopped
+    command:
+      - "--config.my-cnf=/etc/mysql/.my.cnf"
+    volumes:
+      - ./monitoring/mysqld-exporter/.my.cnf:/etc/mysql/.my.cnf:ro
+    networks:
+      - student-net
+
+  cadvisor:
+    image: gcr.io/cadvisor/cadvisor:v0.49.1
+    container_name: cadvisor
+    restart: unless-stopped
+    volumes:
+      - /:/rootfs:ro
+      - /var/run:/var/run:ro
+      - /sys:/sys:ro
+      - /var/lib/docker/:/var/lib/docker:ro
+    networks:
+      - student-net
+
+volumes:
+  mysql_data:
+  grafana_data:
+
+networks:
+  student-net:

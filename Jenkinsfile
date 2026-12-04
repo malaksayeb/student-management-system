@@ -40,14 +40,8 @@ pipeline {
 
         stage('Docker Compose Up') {
             steps {
-                sh 'docker compose down || true'
+                sh 'docker compose down --remove-orphans || true'
                 sh 'docker compose up -d'
-            }
-        }
-        stage('Monitoring') {
-            steps {
-                sh 'docker compose -f docker-compose.monitoring.yml down || true'
-                sh 'docker compose -f docker-compose.monitoring.yml up -d'
             }
         }
     }
